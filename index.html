@@ -10,6 +10,15 @@
     <main>
       <h1>Stargazers</h1>
       <p>A log of the repositories I've starred.</p>
+      <div class="search">
+        <label for="repository-search">Search starred repositories</label>
+        <input
+          id="repository-search"
+          type="search"
+          placeholder="Search by owner or repository"
+          disabled
+        >
+      </div>      
       <p id="status" role="status" aria-live="polite">Loading starred repositories…</p>
       <ul id="starred" aria-label="Repositories starred"></ul>
       <noscript>

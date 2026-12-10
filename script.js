@@ -1,5 +1,7 @@
 const list = document.querySelector("#starred");
 const status = document.querySelector("#status");
+const searchInput = document.querySelector("#repository-search");
+let repositories = [];
 
 function setStatus(message, type = "") {
   status.textContent = message;
@@ -25,7 +27,7 @@ function isValidDate(date) {
 }
 
 async function loadEvents() {
-  if (!list || !status) {
+  if (!list || !status || !searchInput) {
     return;
   }
 
@@ -77,6 +79,10 @@ async function loadEvents() {
       }.`,
       "success"
     );
+
+    repositories = validEvents;
+    searchInput.disabled = false;
+    renderRepositories();
   } catch (error) {
     console.error(error);
     setStatus(
@@ -84,6 +90,56 @@ async function loadEvents() {
       "error"
     );
   }
+}
+
+function renderRepositories() {
+  const query = searchInput.value.trim().toLowerCase();
+  const filteredRepositories = repositories.filter((repository) =>
+    repository.name.toLowerCase().includes(query)
+  );
+
+  list.replaceChildren();
+
+  if (filteredRepositories.length === 0) {
+    setStatus(
+      query
+        ? "No starred repositories match your search."
+        : "No starred repositories are available.",
+      "empty"
+    );
+    return;
+  }
+
+  filteredRepositories.forEach((repository) => {
+    const item = document.createElement("li");
+    const link = document.createElement("a");
+
+    link.href = `https://github.com/${repository.name}`;
+    link.textContent = repository.name;
+
+    item.append(link);
+    list.appendChild(item);
+  });
+
+  if (query) {
+    setStatus(
+      `${filteredRepositories.length} matching ${
+        filteredRepositories.length === 1 ? "repository" : "repositories"
+      } shown out of ${repositories.length}.`,
+      "success"
+    );
+  } else {
+    setStatus(
+      `${repositories.length} starred ${
+        repositories.length === 1 ? "repository" : "repositories"
+      }.`,
+      "success"
+    );
+  }
+}
+
+if (searchInput) {
+  searchInput.addEventListener("input", renderRepositories);
 }
 
 loadEvents();
