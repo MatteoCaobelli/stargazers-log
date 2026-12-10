@@ -1,6 +1,8 @@
 const list = document.querySelector("#starred");
 const status = document.querySelector("#status");
 const searchInput = document.querySelector("#repository-search");
+const searchToggle = document.querySelector("#search-toggle");
+const searchPanel = document.querySelector("#repository-search-panel");
 let repositories = [];
 
 function setStatus(message, type = "") {
@@ -27,7 +29,7 @@ function isValidDate(date) {
 }
 
 async function loadEvents() {
-  if (!list || !status || !searchInput) {
+  if (!list || !status || !searchInput || !searchToggle || !searchPanel) {
     return;
   }
 
@@ -52,36 +54,12 @@ async function loadEvents() {
     );
 
     validEvents.sort((a, b) => b.starred.localeCompare(a.starred));
-    list.replaceChildren();
-
-    if (validEvents.length === 0) {
-      setStatus("No starred repositories are available.", "empty");
-      return;
-    }
-
-    validEvents.forEach((event) => {
-      const item = document.createElement("li");
-      const link = document.createElement("a");
-      
-
-      link.href = `https://github.com/${event.name}`;
-      link.textContent = event.name;
-
-      
-
-      item.append(link);
-      list.appendChild(item);
-    });
-
-    setStatus(
-      `${validEvents.length} starred ${
-        validEvents.length === 1 ? "repository" : "repositories"
-      }.`,
-      "success"
-    );
-
     repositories = validEvents;
-    searchInput.disabled = false;
+
+    const hasRepositories = repositories.length > 0;
+    searchInput.disabled = !hasRepositories;
+    searchToggle.disabled = !hasRepositories;
+
     renderRepositories();
   } catch (error) {
     console.error(error);
@@ -140,6 +118,26 @@ function renderRepositories() {
 
 if (searchInput) {
   searchInput.addEventListener("input", renderRepositories);
+}
+
+if (searchToggle && searchPanel && searchInput) {
+  searchToggle.addEventListener("click", () => {
+    const isExpanded = searchToggle.getAttribute("aria-expanded") === "true";
+
+    if (isExpanded) {
+      searchInput.value = "";
+      searchPanel.hidden = true;
+      searchToggle.setAttribute("aria-expanded", "false");
+      searchToggle.setAttribute("aria-label", "Show repository search");
+      renderRepositories();
+      return;
+    }
+
+    searchPanel.hidden = false;
+    searchToggle.setAttribute("aria-expanded", "true");
+    searchToggle.setAttribute("aria-label", "Hide repository search");
+    searchInput.focus();
+  });
 }
 
 loadEvents();
